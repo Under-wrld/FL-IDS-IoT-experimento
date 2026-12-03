@@ -1,0 +1,5 @@
+# PyTorch se instala aparte con el comando de pytorch.org (version con CUDA).
+numpy
+pandas
+scikit-learn
+matplotlib

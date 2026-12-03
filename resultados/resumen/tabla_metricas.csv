@@ -1,0 +1,5 @@
+escenario,nombre,corridas,exactitud_media,exactitud_desv,f1_macro_media,f1_macro_desv,brecha_exactitud_menos_f1
+E0,E0 centralizado,3,0.8103,0.0017,0.7466,0.001,0.0637
+E1,E1 FL IID,3,0.7725,0.0009,0.6976,0.0025,0.0749
+E2,"E2 FL no-IID (α=0,5)",3,0.7646,0.0016,0.6849,0.0023,0.0797
+E3,"E3 FL no-IID (α=0,1)",3,0.6362,0.032,0.5304,0.08,0.1058
