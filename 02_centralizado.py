@@ -1,11 +1,3 @@
-"""Paso 2 (escenario E0): entrenamiento centralizado.
-
-Todos los datos de entrenamiento estan en un solo lugar. Es la referencia:
-el mejor resultado que se podria esperar si no hubiera que proteger los datos.
-
-Uso:  python 02_centralizado.py --semilla 1
-Salida: resultados/E0_semilla1_curva.csv y resultados/E0_semilla1_por_clase.csv
-"""
 import argparse
 import time
 
@@ -48,7 +40,6 @@ def main():
     informe = classification_report(y_te.numpy(), pred, target_names=clases,
                                     output_dict=True, zero_division=0)
     pd.DataFrame(informe).T.to_csv(RESULTADOS / f"E0_semilla{semilla}_por_clase.csv")
-    # Matriz de confusion: filas = clase real, columnas = clase predicha
     matriz = confusion_matrix(y_te.numpy(), pred, labels=list(range(len(clases))))
     pd.DataFrame(matriz, index=clases, columns=clases).to_csv(
         RESULTADOS / f"E0_semilla{semilla}_matriz_confusion.csv")
