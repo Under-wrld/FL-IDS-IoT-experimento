@@ -1,4 +1,3 @@
-"""Paso 0: comprueba que Python, las librerias y la GPU funcionan."""
 import sys
 
 import numpy, pandas, sklearn, matplotlib, torch
@@ -13,4 +12,4 @@ print("CUDA activo :", torch.cuda.is_available())
 if torch.cuda.is_available():
     print("GPU         :", torch.cuda.get_device_name(0))
 else:
-    print("AVISO: PyTorch no ve la GPU. Revisa que instalaste la version con CUDA.")
+    print("Aviso: PyTorch no ve la GPU")
