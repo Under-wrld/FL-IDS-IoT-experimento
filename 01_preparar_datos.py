@@ -1,21 +1,3 @@
-"""Paso 1: prepara los datos de CICIoT2023.
-
-Que hace, en orden:
-  1. Busca los CSV dentro de datos/crudos/ (en todas las subcarpetas).
-     En la version descargada de CICIoT2023 cada carpeta es un tipo de
-     trafico (por ejemplo DDoS-ACK_Fragmentation) y los CSV no traen columna
-     de etiqueta: la etiqueta es el nombre de la carpeta.
-  2. De cada tipo de trafico lee archivos (en orden aleatorio con semilla fija)
-     hasta juntar MAX_POR_ETIQUETA filas o acabar los archivos.
-  3. Agrupa los 34 tipos originales en 8 clases y limita cada clase a
-     MAX_POR_CLASE filas (las clases grandes, como DDoS, se submuestrean al
-     azar; las pequenas se conservan completas).
-  4. Separa 80 % para entrenar y 20 % para probar, manteniendo la proporcion de clases.
-  5. Escala los atributos (media 0, desviacion 1) usando SOLO el conjunto de entrenamiento.
-  6. Guarda todo en datos/preparados/ y un resumen de cuantas filas quedaron por clase.
-
-Uso:  python 01_preparar_datos.py
-"""
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
@@ -27,7 +9,6 @@ SEMILLA_DATOS = 42
 MAX_POR_CLASE = 60_000
 MAX_POR_ETIQUETA = 60_000
 
-# Orden fijo de las 8 clases (el numero de cada clase es su posicion en esta lista)
 CLASES = ["Benigno", "DDoS", "DoS", "Mirai", "Reconocimiento",
           "Suplantacion", "Web", "FuerzaBruta"]
 
@@ -60,7 +41,6 @@ def main():
     if not archivos:
         raise SystemExit(f"No hay archivos .csv en {DATOS_CRUDOS} ni en sus subcarpetas")
 
-    # Agrupar los archivos por tipo de trafico (= nombre de la carpeta que los contiene)
     por_etiqueta = {}
     for a in archivos:
         por_etiqueta.setdefault(a.parent.name, []).append(a)
@@ -92,7 +72,6 @@ def main():
     if len(desconocidas):
         raise SystemExit(f"Etiquetas sin grupo (avisar para corregir): {desconocidas}")
 
-    # Atributos = todas las columnas numericas menos la etiqueta
     atributos = [c for c in df.columns
                  if c not in (col_etiqueta, "clase") and pd.api.types.is_numeric_dtype(df[c])]
     df[atributos] = df[atributos].replace([np.inf, -np.inf], np.nan)
@@ -100,7 +79,6 @@ def main():
     df = df.dropna(subset=atributos)
     print(f"\nFilas con valores vacios o infinitos eliminadas: {antes - len(df):,}")
 
-    # Limitar cada clase a MAX_POR_CLASE filas
     df = pd.concat([
         g.sample(n=min(len(g), MAX_POR_CLASE), random_state=SEMILLA_DATOS)
         for _, g in df.groupby("clase")
@@ -112,7 +90,7 @@ def main():
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=0.2, stratify=y, random_state=SEMILLA_DATOS)
 
-    escalador = StandardScaler().fit(X_train)   # solo con entrenamiento
+    escalador = StandardScaler().fit(X_train)
     X_train = escalador.transform(X_train).astype(np.float32)
     X_test = escalador.transform(X_test).astype(np.float32)
 
@@ -127,7 +105,6 @@ def main():
         "prueba": np.bincount(y_test, minlength=len(CLASES)),
     })
     resumen.to_csv(DATOS_PREPARADOS / "resumen_clases.csv", index=False)
-    # Que archivos se leyeron de cada carpeta (para poder repetir el experimento)
     pd.DataFrame(registro).to_csv(DATOS_PREPARADOS / "archivos_leidos.csv", index=False)
     print(f"\nAtributos usados: {len(atributos)}")
     print(resumen.to_string(index=False))
