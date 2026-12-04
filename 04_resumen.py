@@ -1,14 +1,3 @@
-"""Paso 4: junta los resultados de todas las corridas en tablas y figuras.
-
-Lee resultados/*_curva.csv y resultados/*_por_clase.csv y genera:
-  resultados/resumen/tabla_metricas.csv   media y desviacion por escenario (ultima ronda)
-  resultados/resumen/tabla_recall_clase.csv recall medio por clase y escenario
-  resultados/resumen/fig_curvas_f1.png    F1 macro por ronda/epoca, cada escenario
-  resultados/resumen/fig_particiones.png  cuantas filas de cada clase tiene cada cliente
-  resultados/resumen/fig_matrices_confusion.png  a que clase se confunde cada clase real
-
-Uso:  python 04_resumen.py
-"""
 import re
 
 import matplotlib
@@ -69,7 +58,6 @@ def main():
         print("\nRecall medio por clase:")
         print(rec.round(4).to_string())
 
-    # Figura 1: curvas de F1 macro
     cur = pd.concat(curvas)
     fig, ax = plt.subplots(figsize=(7, 4.2))
     for esc, g in cur.groupby("escenario"):
@@ -83,7 +71,6 @@ def main():
     fig.tight_layout()
     fig.savefig(salida / "fig_curvas_f1.png", dpi=200)
 
-    # Figura 2: particiones (semilla 1) de cada escenario federado
     conteos = sorted(RESULTADOS.glob("E*_semilla1_particion_conteos.csv"))
     if conteos:
         fig, ejes = plt.subplots(1, len(conteos), figsize=(5 * len(conteos), 4.2), squeeze=False)
@@ -98,7 +85,6 @@ def main():
         fig.savefig(salida / "fig_particiones.png", dpi=200, bbox_inches="tight")
 
 
-    # Figura 3: matrices de confusion (suma de las semillas, en proporcion por fila)
     matrices = {}
     for f in sorted(RESULTADOS.glob("E*_semilla*_matriz_confusion.csv")):
         esc = f.name[:2]
@@ -114,7 +100,7 @@ def main():
             im = ax.imshow(prop.values, cmap="Blues", vmin=0, vmax=1)
             ax.set_xticks(range(t.shape[1]), t.columns, rotation=60, ha="right", fontsize=8)
             ax.set_yticks(range(t.shape[0]), t.index, fontsize=8)
-            ax.tick_params(axis="y", labelleft=(ax is ejes[0][0]))  # nombres solo en la primera
+            ax.tick_params(axis="y", labelleft=(ax is ejes[0][0]))
             ax.set_xlabel("Clase predicha", fontsize=9)
             ax.set_title(NOMBRES.get(esc, esc))
             for i in range(t.shape[0]):
